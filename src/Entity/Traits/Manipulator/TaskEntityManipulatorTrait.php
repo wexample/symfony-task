@@ -2,8 +2,8 @@
 
 namespace Wexample\SymfonyTask\Entity\Traits\Manipulator;
 
-use Wexample\SymfonyTask\Entity\Task;
 use Wexample\SymfonyHelpers\Entity\Traits\Manipulator\EntityManipulatorTrait;
+use Wexample\SymfonyTask\Entity\Task;
 
 trait TaskEntityManipulatorTrait
 {
