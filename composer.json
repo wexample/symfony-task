@@ -1,7 +1,7 @@
 {
   "name": "wexample/symfony-task",
   "description": "The work left on anything an application holds: what it is, where it stands, what is left to do",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "type": "library",
   "license": "MIT",
   "autoload": {
