@@ -1,0 +1,28 @@
+# Tasks
+
+`wexample/symfony-task` holds the work left on anything an application holds — a project, an app, a page —: what it is, where it stands, what is left to do. Showing them is the application's, or symfony-task-ds's.
+
+## A task
+
+`Task` (table `task`) names what it is about by class and identifier (`LinkedToEntityTrait` of symfony-helpers) rather than by relation, so that anything has tasks without a change to its table.
+
+- its title, and its body in markdown: the whole state of the work;
+- its status, `TaskStatus`: `Open` or `Done`. `TaskStatus::fromWord()` reads a word coming from elsewhere, one nobody knows being open — work left is never hidden behind a word misspelt;
+- who wrote it, as they sign (`authorName`): a person or an agent, not one of the application's users;
+- when it was created, updated and closed, each null when nobody wrote it down. `getDateTouched()` is the last of them.
+
+```php
+$task = $taskRepository->createNewTask($project, 'Publish the first version');
+$task->setBody("## Left to do\n\n1. The changelog");
+$entityManager->persist($task);
+```
+
+## Reading them
+
+```php
+$taskRepository->findBySubject($project);            // the open ones first, then the last touched
+$taskRepository->findOneOfSubject($project, $id);    // null when it is another subject's
+$taskRepository->findBySubjectClass(Project::class); // those of every project
+```
+
+The table comes with the bundle's mapping: generate and run a migration once.

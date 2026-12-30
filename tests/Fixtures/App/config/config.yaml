@@ -1,0 +1,14 @@
+doctrine:
+  orm:
+    mappings:
+      FixtureApp:
+        type: attribute
+        dir: '%kernel.project_dir%/Entity'
+        prefix: 'Wexample\SymfonyTask\Tests\Fixtures\App\Entity'
+        is_bundle: false
+
+services:
+  _defaults:
+    public: true
+  test.task_repository:
+    alias: Wexample\SymfonyTask\Repository\TaskRepository
