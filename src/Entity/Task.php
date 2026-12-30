@@ -6,6 +6,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
+use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyHelpers\Entity\Traits\HasBodyTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\LinkedToEntityTrait;
@@ -32,9 +33,13 @@ class Task extends AbstractEntity
     #[ORM\Column(type: Types::STRING, length: 16, enumType: TaskStatus::class)]
     protected TaskStatus $status = TaskStatus::Open;
 
-    /** Who wrote it, as they sign: a person, an agent. Not one of the application's users. */
-    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
-    protected ?string $authorName = null;
+    /**
+     * Whose it is, an agent having held the pen for them or not. Null when
+     * nobody said, and for a user since deleted.
+     */
+    #[ORM\ManyToOne(targetEntity: UserEntityInterface::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    protected ?UserEntityInterface $author = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     protected ?DateTimeInterface $dateCreated = null;
@@ -62,16 +67,24 @@ class Task extends AbstractEntity
         return TaskStatus::Done === $this->status;
     }
 
-    public function getAuthorName(): ?string
+    public function getAuthor(): ?UserEntityInterface
     {
-        return $this->authorName;
+        return $this->author;
     }
 
-    public function setAuthorName(?string $authorName): static
+    public function setAuthor(?UserEntityInterface $author): static
     {
-        $this->authorName = $authorName;
+        $this->author = $author;
 
         return $this;
+    }
+
+    /** What its author is called where they are shown, when their class says. */
+    public function getAuthorLabel(): ?string
+    {
+        return $this->author && method_exists($this->author, 'getDisplayName')
+            ? $this->author->getDisplayName()
+            : null;
     }
 
     public function getDateCreated(): ?DateTimeInterface

@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Wexample\SymfonyTask\Entity\Task;
 use Wexample\SymfonyTask\Enum\TaskStatus;
 use Wexample\SymfonyTask\Repository\TaskRepository;
+use Wexample\SymfonyTask\Tests\Fixtures\App\Entity\Member;
 use Wexample\SymfonyTask\Tests\Fixtures\App\Entity\Project;
 
 class TaskRepositoryTest extends KernelTestCase
@@ -66,6 +67,27 @@ class TaskRepositoryTest extends KernelTestCase
 
         $this->assertSame($task, $this->tasks->findOneOfSubject($project, $task->getId()));
         $this->assertNull($this->tasks->findOneOfSubject($other, $task->getId()));
+    }
+
+    public function testATaskIsItsAuthorsAndOutlivesThem(): void
+    {
+        $member = $this->persist(new Member());
+        $id = $this->task($this->persist(new Project()), 'Publier')->setAuthor($member)->getId();
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $task = $this->tasks->find($id);
+        $this->assertTrue($member->getId()->equals($task->getAuthor()->getId()));
+        $this->assertSame('Jane', $task->getAuthorLabel());
+
+        $this->entityManager->getConnection()->executeStatement('PRAGMA foreign_keys = ON');
+        $this->entityManager->remove($task->getAuthor());
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $task = $this->tasks->find($id);
+        $this->assertNull($task->getAuthor());
+        $this->assertNull($task->getAuthorLabel());
     }
 
     public function testAStatusNobodyKnowsReadsAsOpen(): void

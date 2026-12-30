@@ -8,7 +8,7 @@
 
 - its title, and its body in markdown: the whole state of the work;
 - its status, `TaskStatus`: `Open` or `Done`. `TaskStatus::fromWord()` reads a word coming from elsewhere, one nobody knows being open — work left is never hidden behind a word misspelt;
-- who wrote it, as they sign (`authorName`): a person or an agent, not one of the application's users;
+- whose it is, `author`: one of the application's users, whoever held the pen for them — null when nobody said, and once the user is deleted. `getAuthorLabel()` is what they are called, when their class has a `getDisplayName()`;
 - when it was created, updated and closed, each null when nobody wrote it down. `getDateTouched()` is the last of them.
 
 ```php
@@ -25,4 +25,11 @@ $taskRepository->findOneOfSubject($project, $id);    // null when it is another 
 $taskRepository->findBySubjectClass(Project::class); // those of every project
 ```
 
-The table comes with the bundle's mapping: generate and run a migration once.
+The table comes with the bundle's mapping: generate and run a migration once, after saying which class the application's users are:
+
+```yaml
+doctrine:
+    orm:
+        resolve_target_entities:
+            Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface: App\Entity\User
+```

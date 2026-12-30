@@ -1,5 +1,7 @@
 doctrine:
   orm:
+    resolve_target_entities:
+      Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface: Wexample\SymfonyTask\Tests\Fixtures\App\Entity\Member
     mappings:
       FixtureApp:
         type: attribute
