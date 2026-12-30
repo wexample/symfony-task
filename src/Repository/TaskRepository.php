@@ -19,14 +19,14 @@ class TaskRepository extends AbstractRepository
 {
     use TaskEntityManipulatorTrait;
 
-    /** An open task on $subject. */
+    /** An open task, on $subject or on nothing in particular. */
     public function createNewTask(
-        AbstractEntityInterface $subject,
-        string $title
+        string $title,
+        ?AbstractEntityInterface $subject = null
     ): Task {
-        return (new Task())
-            ->setLinkedEntity($subject)
-            ->setTitle($title);
+        $task = (new Task())->setTitle($title);
+
+        return $subject ? $task->setLinkedEntity($subject) : $task;
     }
 
     /**

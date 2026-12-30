@@ -29,7 +29,7 @@ class TaskRepositoryTest extends KernelTestCase
     public function testATaskIsOpenOnItsSubjectAndDatesNothingByItself(): void
     {
         $project = $this->persist(new Project());
-        $task = $this->tasks->createNewTask($project, 'Publier');
+        $task = $this->tasks->createNewTask('Publier', $project);
 
         $this->assertFalse($task->isDone());
         $this->assertSame(Project::class, $task->getEntityType());
@@ -69,6 +69,18 @@ class TaskRepositoryTest extends KernelTestCase
         $this->assertNull($this->tasks->findOneOfSubject($other, $task->getId()));
     }
 
+    public function testATaskMayBeAboutNothing(): void
+    {
+        $project = $this->persist(new Project());
+        $id = $this->persist($this->tasks->createNewTask('Racheter du café'))->getId();
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->assertFalse($this->tasks->find($id)->hasLinkedEntity());
+        $this->assertSame([], $this->tasks->findBySubject($project));
+        $this->assertSame([], $this->tasks->findBySubjectClass(Project::class));
+    }
+
     public function testATaskIsItsAuthorsAndOutlivesThem(): void
     {
         $member = $this->persist(new Member());
@@ -101,7 +113,7 @@ class TaskRepositoryTest extends KernelTestCase
         Project $project,
         string $title
     ): Task {
-        return $this->persist($this->tasks->createNewTask($project, $title));
+        return $this->persist($this->tasks->createNewTask($title, $project));
     }
 
     /**

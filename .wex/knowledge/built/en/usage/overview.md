@@ -4,7 +4,7 @@
 
 ## A task
 
-`Task` (table `task`) names what it is about by class and identifier (`LinkedToEntityTrait` of symfony-helpers) rather than by relation, so that anything has tasks without a change to its table.
+`Task` (table `task`) names what it is about by class and identifier (`LinkedToEntityTrait` of symfony-helpers) rather than by relation, so that anything has tasks without a change to its table. It may be about nothing: a task on its own, which no subject's list shows.
 
 - its title, and its body in markdown: the whole state of the work;
 - its status, `TaskStatus`: `Open` or `Done`. `TaskStatus::fromWord()` reads a word coming from elsewhere, one nobody knows being open — work left is never hidden behind a word misspelt;
@@ -12,7 +12,7 @@
 - when it was created, updated and closed, each null when nobody wrote it down. `getDateTouched()` is the last of them.
 
 ```php
-$task = $taskRepository->createNewTask($project, 'Publish the first version');
+$task = $taskRepository->createNewTask('Publish the first version', $project);
 $task->setBody("## Left to do\n\n1. The changelog");
 $entityManager->persist($task);
 ```
