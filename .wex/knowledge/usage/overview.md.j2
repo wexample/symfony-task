@@ -23,6 +23,8 @@ $entityManager->persist($task);
 $taskRepository->findBySubject($project);            // the open ones first, then the last touched
 $taskRepository->findOneOfSubject($project, $id);    // null when it is another subject's
 $taskRepository->findBySubjectClass(Project::class); // those of every project
+$taskRepository->findByAuthor($user);                // a user's own, whatever they are about
+$taskRepository->findOneOfAuthor($user, $id);        // null when it is another user's
 ```
 
 The table comes with the bundle's mapping: generate and run a migration once, after saying which class the application's users are:
